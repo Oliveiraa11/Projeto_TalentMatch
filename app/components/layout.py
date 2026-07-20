@@ -12,7 +12,7 @@ def logout() -> None:
 
 def shell(role: str, title: str, subtitle: str, content: Callable[[], None]) -> None:
     menu = ADMIN_MENU if role == "ADMIN" else EMPLOYEE_MENU
-    with ui.header().classes("bg-white text-slate-900 border-b border-slate-200 h-16"):
+    with ui.header().classes("bg-white text-slate-900 border-b border-slate-200 h-16 sticky top-0 z-20"):
         ui.button(icon="menu", on_click=lambda: drawer.toggle()).props("flat round").classes("lg:hidden")
         ui.label("TalentMatch").classes("tm-brand")
         ui.space(); ui.button(icon="notifications").props("flat round color=grey-7")
@@ -21,21 +21,43 @@ def shell(role: str, title: str, subtitle: str, content: Callable[[], None]) -> 
         with ui.column().classes("w-full p-3 gap-1"):
             ui.label("METROFORM").classes("text-xs font-bold text-slate-400 px-3 py-3")
             for icon, label, path in menu:
-                ui.button(label, icon=icon, on_click=lambda p=path: ui.navigate.to(p)).props("flat align=left no-caps").classes("w-full text-slate-600")
-            ui.separator().classes("my-3"); ui.button("Sair", icon="logout", on_click=logout).props("flat align=left no-caps color=red").classes("w-full")
+                ui.button(label, icon=icon, on_click=lambda p=path: ui.navigate.to(p)).props("flat align=left no-caps").classes("w-full text-slate-600 hover:text-slate-900 justify-start")
+            ui.separator().classes("my-3"); ui.button("Sair", icon="logout", on_click=logout).props("flat align=left no-caps color=red").classes("w-full justify-start")
     with ui.column().classes("tm-main gap-6"):
-        with ui.row().classes("w-full items-end justify-between"):
-            with ui.column().classes("gap-0"): ui.label(title).classes("tm-title"); ui.label(subtitle).classes("tm-muted")
+        with ui.row().classes("w-full items-start justify-between gap-4 flex-wrap"):
+            with ui.column().classes("gap-1"): ui.label(title).classes("tm-title"); ui.label(subtitle).classes("tm-muted")
         content()
 
 
-def card(title: str, value: str, icon: str, color: str = "blue") -> None:
-    with ui.card().classes("tm-card w-full"):
-        with ui.row().classes("w-full justify-between items-center"):
-            with ui.column().classes("gap-1"): ui.label(title).classes("tm-muted text-sm"); ui.label(value).classes("tm-kpi")
-            ui.icon(icon, color=color).classes("text-3xl")
+def page_header(title: str, subtitle: str, badge: str | None = None, actions: Callable[[], None] | None = None) -> None:
+    with ui.row().classes("w-full items-start justify-between gap-4 flex-wrap"):
+        with ui.column().classes("gap-1"):
+            if badge: ui.label(badge).classes("tm-badge")
+            ui.label(title).classes("tm-title")
+            ui.label(subtitle).classes("tm-muted")
+        if actions: actions()
+
+
+def card(title: str, value: str, icon: str, color: str = "blue", description: str | None = None) -> None:
+    colors = {"blue": "linear-gradient(135deg,#2563EB,#3B82F6)", "indigo": "linear-gradient(135deg,#4338CA,#6366F1)", "green": "linear-gradient(135deg,#15803D,#22C55E)", "orange": "linear-gradient(135deg,#C2410C,#F59E0B)"}
+    with ui.card().classes("tm-card tm-metric"):
+        with ui.row().classes("w-full justify-between items-start"):
+            with ui.column().classes("gap-2"):
+                ui.label(title).classes("tm-muted text-sm")
+                ui.label(value).classes("tm-kpi")
+                if description: ui.label(description).classes("tm-muted text-sm")
+            with ui.element("div").classes("tm-stat-icon").style(f"background:{colors.get(color, colors['blue'])}"):
+                ui.icon(icon, color="white").classes("text-2xl")
+
+
+def status_chip(text: str, tone: str = "primary") -> None:
+    classes = {"primary": "tm-badge", "success": "tm-badge-success", "warning": "tm-badge-warning", "danger": "tm-badge-danger", "neutral": "tm-badge-neutral"}
+    ui.label(text).classes(classes.get(tone, "tm-badge"))
 
 
 def empty_state(title: str, text: str) -> None:
-    with ui.card().classes("tm-card w-full items-center py-12"): ui.icon("inbox", color="blue-3").classes("text-5xl"); ui.label(title).classes("text-lg font-bold"); ui.label(text).classes("tm-muted")
+    with ui.card().classes("tm-card w-full items-center py-12 gap-2"):
+        ui.icon("inbox", color="blue-3").classes("text-5xl")
+        ui.label(title).classes("text-lg font-bold")
+        ui.label(text).classes("tm-muted")
 
